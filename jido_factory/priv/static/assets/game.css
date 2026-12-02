@@ -1,0 +1,21 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1319; color: #dde3ee; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#game { position: fixed; inset: 0; }
+#hud-top, #roster, #log, #prompt, #help { position: fixed; background: rgba(13, 16, 22, .86); border: 1px solid #262d3a; border-radius: 10px; padding: 8px 12px; }
+#hud-top { top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+#hud-top .links a { color: #9db8f5; margin-right: 12px; text-decoration: none; }
+#hud-top .links a.on { color: #fff; font-weight: 650; }
+#stats { margin-left: auto; color: #8b96a8; font-variant-numeric: tabular-nums; }
+#roster { top: 62px; left: 10px; width: 210px; }
+#log { top: 62px; right: 10px; width: 300px; }
+h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8b96a8; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+#players li { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+#players li i { width: 9px; height: 9px; border-radius: 50%; background: #4da3ff; }
+#players li.agent i { background: #f0b23e; border-radius: 2px; }
+#players li span { margin-left: auto; color: #8b96a8; font-size: 11.5px; }
+#events li { padding: 3px 0; border-top: 1px solid #262d3a; font-size: 12.5px; }
+#events li:first-child { border-top: 0; }
+#events li.agent { color: #ffd77a; } #events li.human { color: #9dc6ff; } #events li.bad { color: #ff8a8e; }
+#prompt { bottom: 56px; left: 50%; transform: translateX(-50%); border-color: #a48bf0; text-align: center; font-size: 14px; }
+#help { bottom: 10px; left: 50%; transform: translateX(-50%); color: #8b96a8; font-size: 12px; white-space: nowrap; }
+kbd { display: inline-block; border: 1px solid #5d6778; border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: #1c2230; color: #fff; font: inherit; }
