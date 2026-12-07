@@ -284,6 +284,7 @@ defmodule Jido.Factory.Runtime do
             "edit" -> {:edit, atom.(:id), atom.(:key), get.(:value)}
             "timing" -> {:timing, atom.(:id), get.(:value)}
             "publish" -> :publish
+            "revise" -> {:revise, get.(:value)}
             "reset" -> :reset_edits
             _ -> :invalid
           end
@@ -353,6 +354,64 @@ defmodule Jido.Factory.Runtime do
 
     {:reply, :ok, changed(s)}
   end
+
+  # A revision with new steps. A new step gets `since:`, so an item in work
+  # keeps the path of its revision and does not enter the new step.
+  def handle_call({:revise, json}, _from, s) when is_binary(json) do
+    with {:ok, blueprint} <- Blueprint.from_json(json),
+         [] <- Map.keys(s.steps) -- Enum.map(Blueprint.steps(blueprint), & &1.id) do
+      revision = s.bp.revision + 1
+      known = Map.keys(s.steps)
+
+      zones =
+        for zone <- blueprint.zones do
+          parts =
+            for part <- zone.parts do
+              if part.kind == :flow,
+                do: %{
+                  part
+                  | steps:
+                      Enum.map(part.steps, fn step ->
+                        if step.id in known, do: step, else: Map.put(step, :since, revision)
+                      end)
+                },
+                else: part
+            end
+
+          %{zone | parts: parts}
+        end
+
+      blueprint = %{blueprint | zones: zones, revision: revision}
+      added = for step <- Blueprint.steps(blueprint), step.id not in known, do: step.name
+      layout = Blueprint.Layout.build(blueprint)
+
+      text =
+        "Blueprint revision #{revision} published." <>
+          if(added == [], do: "", else: " It adds #{Enum.join(added, ", ")}.") <>
+          " Items in work keep their revision."
+
+      s =
+        %{
+          s
+          | bp: blueprint,
+            original: blueprint,
+            profile: Map.put(s.profile, :travel, &Blueprint.Layout.travel(layout, &1, &2))
+        }
+        |> index()
+        |> journal(nil, text, :rev)
+
+      {:reply, :ok, changed(s)}
+    else
+      {:error, issues} ->
+        {:reply, {:error, issues}, s}
+
+      removed when is_list(removed) ->
+        {:reply, {:error, ["a revision cannot remove the steps #{inspect(removed)}"]}, s}
+    end
+  end
+
+  def handle_call({:revise, _other}, _from, s),
+    do: {:reply, {:error, ["a revision needs a Blueprint as JSON"]}, s}
 
   def handle_call(:publish, _from, s) do
     blueprint = Blueprint.publish(s.bp)

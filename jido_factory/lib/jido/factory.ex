@@ -280,6 +280,14 @@ defmodule Jido.Factory do
 
   @doc "Publishes the next Blueprint revision."
   def publish(id), do: command(id, :change_signal!, %{op: "publish"})
+
+  @doc """
+  Publishes a Blueprint with new steps as the next revision. An item in work
+  keeps the path of its revision. A revision cannot remove a step.
+  """
+  def revise(id, %Jido.Blueprint{} = blueprint),
+    do: command(id, :change_signal!, %{op: "revise", value: Jido.Blueprint.to_json(blueprint)})
+
   @doc "Removes all edits."
   def reset_edits(id), do: command(id, :change_signal!, %{op: "reset"})
 

@@ -62,7 +62,7 @@ defmodule JidoFactory.Demo do
   ]
 
   @doc "The ID of the running demo Factory Agent."
-  def factory, do: :persistent_term.get({__MODULE__, :factory})
+  def factory, do: :persistent_term.get({__MODULE__, :factory}, nil)
   def idea(index), do: Enum.at(@ideas, index)
 
   @doc """
@@ -151,10 +151,14 @@ defmodule JidoFactory.Demo do
   def decorate(%{type: :case} = item, n),
     do: %{item | id: "MC-#{40 + n}", label: "C#{40 + n}", data: Map.put(item.data, :k, n)}
 
-  # The first orders carry the three abnormal events, so that each one shows without a trigger.
+  # Orders carry the abnormal events, so that each one shows without a trigger.
+  # A reject and a stop come again each sixth order, so the floor always has work for a player.
   def decorate(%{type: :order} = item, n) do
     flags =
-      %{} |> flag(:reject, n == 2) |> flag(:andon, n == 3) |> flag(:split, item.label == "P1.3")
+      %{}
+      |> flag(:reject, rem(n, 6) == 2)
+      |> flag(:andon, rem(n, 6) == 3)
+      |> flag(:split, item.label == "P1.3")
 
     %{
       item

@@ -109,18 +109,36 @@ and `lib/jido_factory/beam_weaver/`.
 
 ## The floor game
 
-`/game` shows a factory as a top-down game, drawn with Phaser 3. You walk an
-avatar on the floor. To decide at a gate, or to release a stop, you must
-stand at that part.
+`/game` shows a factory as a game, drawn with Phaser 3. The view is
+isometric or top-down: the `V` key or the view button changes it. You walk an
+avatar on the floor. To decide at a gate, to release a stop, or to submit
+work at a source, you must stand at that part.
+
+- **Pointer.** A click on a part or an item selects it and shows its records
+  in the inspect panel. The avatar walks to it. A button in the panel walks
+  the avatar to the part first, then sends the action. A designed factory
+  takes submitted work at its source. The demo driver sends the items of the
+  demo factory.
+- **View.** The physics of the avatar stays in the flat grid. One projection
+  function draws each part, item, and avatar in the selected view.
 
 - **Players.** `Phoenix.Presence` holds the players of each floor. A player
   is a person in a browser or a Jido agent.
 - **Channel.** `JidoFactoryWeb.FloorChannel` sends the Blueprint and its
   layout on join, then the floor state. A move is a broadcast.
-- **Jido agent player.** `JidoFactory.Game.AgentPlayer` is the body: it has a
-  presence record, it walks, and it obeys the same reach rule. Its decision
-  comes from one Signal to a `JidoFactory.Game.Reviewer` Agent. The decision
-  is a fixed rule, not a model.
+- **Jido agent players.** `JidoFactory.Game.AgentPlayer` is the body: it has
+  a presence record, it walks, and it obeys the same reach rule. A floor has
+  two of them. The Reviewer decides at a gate, and its decision comes from
+  one Signal to a `JidoFactory.Game.Reviewer` Agent. The Fixer releases a
+  stop, and its answer comes from one Signal to a `JidoFactory.Game.Fixer`
+  Agent. Each answer is a fixed rule, not a model. In the demo factory, a
+  reject and a stop come again each sixth order, so the players always have
+  work.
+- **Sprites and palette.** `SPRITES` in `game.js` is the registry: one entry
+  for each kind of signal, item, part, player, state, and boundary. The floor
+  and the palette draw from it. A click on a palette row marks each thing of
+  that kind on the floor and shows its details. To add a sprite, add an entry
+  and return its key from `itemKind`, `nodeKind`, or `partKind`.
 - **Rules.** `JidoFactory.Game` checks the position of the player, then sends
   the same Signal to the Factory Agent that the floor page sends.
 
@@ -130,6 +148,116 @@ seconds before it walks to a gate, so that a person can act first.
 Phaser is one vendored file: `priv/static/assets/vendor/phaser.min.js`,
 version 3.80.1, from the jsDelivr npm mirror. The avatars and parts are
 generated shapes. The game has no art files.
+
+## The Hozen floor
+
+`JidoFactory.Hozen` is Hozen's case loop as a Blueprint. It is a separate
+factory, with its own game at `/game/<id>`. The stages and names come from
+the Hozen source.
+
+Hozen triages cases. It does not start an agent: it writes a prompt, and a
+coding agent session takes the prompt through MCP. The work is done at the
+repository. Then Hozen reads GitHub again, and only that evidence changes
+the case. Most cases get no next step and stay open.
+
+| Step on the floor | Hozen |
+| --- | --- |
+| Repository building | One `Portfolio.Repository`, `maintained` or `monitored` |
+| Deliveries | `GitHubEvents.Receipt` with outcome `refresh` |
+| Repository sync | `Portfolio.Sync` with `GitHub.Reader`, one repository at a time |
+| Case reconciler | `Maintenance.CaseReconciler` opens a `Maintenance.Case` |
+| Case triage | `Maintenance.CaseView` next step: a prompt, a typed action, or none |
+| Next steps | `list_item_next_steps` (MCP) and the Daily review |
+| Hand off | `read_item_next_step` by an agent session, or `CaseApproval` by the owner |
+| Source binding | The head SHA of the prompt, `Maintenance.Authorization` |
+| Work at repository | A coding agent session, or `Maintenance.Executor` |
+| Evidence refresh | The GitHub webhook and `Portfolio.Sync` |
+| Verify | `CaseReconciler.prove` writes a `CaseOutcome` with a proof code |
+| Open, no next step | A `Maintenance.Case` that stays open |
+
+- **Next steps.** A prompt goes to an agent session: repair a pull request
+  with a failed check, or resolve an issue that needs a decision. A typed
+  action goes to the owner: merge a green Dependabot pull request, or rerun
+  the failed jobs of a workflow run. A security case, an issue within
+  policy, and a monitored repository get no next step.
+- **Security cases.** Hozen has no prompt for a security case, and these are
+  most of the open cases. The catalog has a Security fix prompt station. The
+  Planner proposes it when six cases have no next step.
+- **Repositories.** Each repository is one source. Its signals come from its
+  building. An approved action names that building in `data.at`, and a
+  player must stand there to do the action. The Operator agent walks to the
+  building. A monitored repository gets no recommendation and no write.
+- **Sensors.** A repository building is a sensor into the Jido world. It
+  reads data outside Jido and emits it into the flow as Signals. A beam joins
+  the building and Repository sync while its data is read.
+- **Portfolio.** `JidoFactory.Hozen.Portfolio` has 25 repositories in five
+  districts. Each district is one zone with one color. The districts and the
+  pipeline are composed into one Blueprint, and the map size follows the
+  layout.
+- **Enclosed factory.** The `enclosed` key of the factory info names one
+  zone. Below zoom 0.62 that zone is one closed building with its counts and
+  a status lamp, and its inner parts are not shown. A click on the building
+  zooms in and opens it.
+- **Many players.** The `agents` key of the factory info sets the agent
+  players. The Hozen floor has one Reviewer, one Operator, three Coding agents,
+  and one Fixer. The Coding agents divide the prompts by item ID. The agents are fixed
+  rules; they use no model.
+- **Mock data.** The deliveries are a fixed script in `JidoFactory.Hozen`.
+  The floor calls no GitHub API and no model.
+
+## The shared draft
+
+Two or more players work on one Blueprint in the game. The floor of Hozen has
+a draft; a floor gets one when its factory info has a `catalog`.
+
+- **Revision rule.** `Jido.Factory.revise/2` publishes a Blueprint with new
+  steps as the next revision. A new step gets `since:`. An item in work keeps
+  the path of its revision and does not enter the new step. A revision cannot
+  remove a step.
+- **Draft.** `JidoFactory.Draft` holds the draft of one floor. Each edit is
+  one operation on the channel: add, move, set, remove, hold, approve, note.
+- **Build mode.** Press B. Pick a part from the catalog and click the floor.
+  The part is a ghost: a proposal with the name of its owner. The line
+  continues on the current revision. With a ghost selected, a click on the
+  floor moves it.
+- **Presence.** Each player sees what the other players have selected, and
+  where a builder points. A selected ghost is held: another player cannot
+  change it.
+- **Review.** A second person approves a ghost. The approval publishes the
+  next revision, and the floor of each player changes in place. A record
+  keeps the proposer, the approver, the reason, and the last evidence.
+- **Notes.** A player adds a note to a part or a ghost in the inspect panel.
+  A part with a note has a yellow dot.
+- **Variant.** "Start variant" runs the draft as a second factory with
+  automatic gates. It gets the same script of Signals from the start, and its
+  own store. It shows as a blue building beside the Hozen factory.
+- **Evidence.** "Compare with current" runs the current Blueprint and the
+  draft for 150 simulated seconds, each on a manual clock with the same
+  Signals. The table shows the outputs, the stops for each station, and the
+  items with a different result.
+- **Planner.** `JidoFactory.Game.Planner` is a Jido Agent with a fixed rule
+  and no model. After a stop at Authorize it adds a Source-state check ghost
+  with its reason. It cannot publish: a person approves.
+- **Save.** `saves/hozen.json` holds the published Blueprint, the ghosts, the
+  notes, and the records. The floor starts from it. Delete the file to start
+  from revision 1.
+
+- **Recovery.** `JidoFactory.Boot` starts the factories. Each 3 seconds it
+  starts a factory again if it is not alive. An open game then goes to the
+  new factory, and the Hozen floor continues from its save. Errors also go to
+  `log/error.log`.
+
+Limits: a draft adds steps to the main flow only. It does not remove or
+reorder steps. Signals do not go between the current factory and the variant.
+The evidence run uses automatic gates, so a stop stays until the run ends.
+
+## Sprites
+
+`priv/sprites/build.mjs` makes the sprites from small voxel models and packs
+them into `priv/static/assets/sprites/atlas.png`. Run it with
+`node priv/sprites/build.mjs`. It needs no package and no art tool. To add a
+sprite, add a model there, then name its frame in `ART` in `game.js`. The
+isometric view shows the sprites. The top-down view shows flat shapes.
 
 ## How a floor piece maps to Jido
 

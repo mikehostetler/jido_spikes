@@ -12,6 +12,9 @@ defmodule JidoFactory.Stores do
     resource JidoFactory.Stores.WorkOrder
     resource JidoFactory.Stores.Document
     resource JidoFactory.Stores.BeamWeaverOrder
+    resource JidoFactory.Stores.HozenCase
+    resource JidoFactory.Stores.HozenVariant
+    resource JidoFactory.Stores.HozenScratch
   end
 
   def fetch(resource, id) do
@@ -78,5 +81,20 @@ end
 
 defmodule JidoFactory.Stores.BeamWeaverOrder do
   @moduledoc "A BeamWeaver work order: the request, the candidate, the decision, and the receipt."
+  use JidoFactory.Stores.Record
+end
+
+defmodule JidoFactory.Stores.HozenCase do
+  @moduledoc "A Hozen maintenance case: the target, the recommendation, the action, and the proof."
+  use JidoFactory.Stores.Record
+end
+
+defmodule JidoFactory.Stores.HozenVariant do
+  @moduledoc "The cases of a Hozen variant factory. A variant does not write to the store of the current factory."
+  use JidoFactory.Stores.Record
+end
+
+defmodule JidoFactory.Stores.HozenScratch do
+  @moduledoc "The cases of one Hozen evidence run. Each run clears it."
   use JidoFactory.Stores.Record
 end

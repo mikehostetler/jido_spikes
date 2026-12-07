@@ -3,3 +3,5 @@
 /tmp/
 /priv/static/assets/phoenix*.js
 erl_crash.dump
+/saves/
+/log/

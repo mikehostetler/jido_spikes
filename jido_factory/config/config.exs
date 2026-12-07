@@ -4,7 +4,11 @@ import Config
 # compile-time settings, so this file loads the Jidoka configuration first.
 import_config "../../../jidoka/config/config.exs"
 
-config :jido_factory, JidoFactory.Jido, persistence: {Jido.Persistence.ETS, table: :jido_factory}
+# Jido hibernates an Agent that is idle for five minutes by default. A Factory
+# Agent owns a running floor, so it must stay resident: 30 days.
+config :jido_factory, JidoFactory.Jido,
+  persistence: {Jido.Persistence.ETS, table: :jido_factory},
+  activation: [idle_residency_timeout: :timer.hours(24 * 30)]
 
 config :jido_factory, ash_domains: [JidoFactory.Stores]
 
@@ -28,3 +32,11 @@ if config_env() == :test do
   config :jido_factory, start_demo: false
   config :logger, level: :warning
 end
+
+# The save files of the drafts. A test uses a directory of its own.
+config :jido_factory,
+  saves_dir:
+    if(config_env() == :test,
+      do: Path.join(System.tmp_dir!(), "jido_factory_test_saves"),
+      else: "saves"
+    )

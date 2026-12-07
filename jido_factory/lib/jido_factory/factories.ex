@@ -6,6 +6,21 @@ defmodule JidoFactory.Factories do
   def put(id, info), do: :persistent_term.put({__MODULE__, id}, info)
   def get(id), do: :persistent_term.get({__MODULE__, id}, nil)
 
+  @doc "True when the Factory Agent of this ID runs."
+  def alive?(id), do: is_binary(id) and Registry.lookup(Jido.Factory.Registry, id) != []
+
+  @doc """
+  The running factory that took the place of a factory that is gone, or nil.
+  An ID is a name and a number. The successor has the same name.
+  """
+  def successor(id) do
+    name = fn id -> Regex.replace(~r/-\d+$/, to_string(id), "") end
+
+    Enum.find_value(list(), fn {other, _info} ->
+      if other != id and name.(other) == name.(id), do: other
+    end)
+  end
+
   @doc "The running factories: `{id, info}`."
   def list do
     Jido.Factory.Registry

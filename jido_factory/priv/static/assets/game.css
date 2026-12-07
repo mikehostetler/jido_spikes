@@ -1,6 +1,6 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1319; color: #dde3ee; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
 #game { position: fixed; inset: 0; }
-#hud-top, #roster, #log, #prompt, #help { position: fixed; background: rgba(13, 16, 22, .86); border: 1px solid #262d3a; border-radius: 10px; padding: 8px 12px; }
+#hud-top, #roster, #log, #prompt, #help, #inspect, #palette { position: fixed; background: rgba(13, 16, 22, .86); border: 1px solid #262d3a; border-radius: 10px; padding: 8px 12px; }
 #hud-top { top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 #hud-top .links a { color: #9db8f5; margin-right: 12px; text-decoration: none; }
 #hud-top .links a.on { color: #fff; font-weight: 650; }
@@ -19,3 +19,32 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 #prompt { bottom: 56px; left: 50%; transform: translateX(-50%); border-color: #a48bf0; text-align: center; font-size: 14px; }
 #help { bottom: 10px; left: 50%; transform: translateX(-50%); color: #8b96a8; font-size: 12px; white-space: nowrap; }
 kbd { display: inline-block; border: 1px solid #5d6778; border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: #1c2230; color: #fff; font: inherit; }
+#inspect { left: 10px; bottom: 56px; width: 290px; max-height: 46vh; overflow: auto; border-color: #3a4556; }
+#inspect p { margin: 4px 0; } #inspect .sub { color: #8b96a8; font-size: 12px; } #inspect .bad { color: #ff8a8e; }
+#inspect dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; font-size: 12px; } #inspect dt { color: #8b96a8; } #inspect dd { margin: 0; overflow-wrap: anywhere; }
+#inspect a { color: #9db8f5; }
+button { background: #1c2230; color: #dde3ee; border: 1px solid #3a4556; border-radius: 6px; padding: 3px 10px; font: inherit; cursor: pointer; }
+button:hover { border-color: #9db8f5; }
+#inspect form { display: grid; gap: 6px; margin-top: 8px; }
+#inspect input, #inspect textarea { background: #12161d; color: #dde3ee; border: 1px solid #3a4556; border-radius: 6px; padding: 5px 8px; font: inherit; }
+#palette { right: 10px; bottom: 56px; width: 230px; max-height: 52vh; overflow: auto; border-color: #3a4556; }
+#palette h4 { margin: 8px 0 2px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: #6f7a8c; }
+#palette a { display: flex; align-items: center; gap: 8px; padding: 2px 6px; border-radius: 6px; color: #dde3ee; text-decoration: none; font-size: 12.5px; }
+#palette a:hover { background: #1c2230; } #palette a.on { background: #26324a; outline: 1px solid #9db8f5; }
+#palette a b { margin-left: auto; color: #8b96a8; font-weight: 500; font-variant-numeric: tabular-nums; }
+#inspect svg { vertical-align: middle; }
+
+/* The draft panel of build mode. It takes the place of the palette. */
+#draft { position: fixed; background: rgba(13, 16, 22, .9); border: 1px solid #2f6f96; border-radius: 10px; padding: 8px 12px; right: 10px; bottom: 56px; width: 270px; max-height: 62vh; overflow: auto; font-size: 12.5px; }
+#draft h3 { margin: 0 0 4px; font-size: 13px; color: #7fd4ff; }
+#draft h4, #inspect h4 { margin: 8px 0 2px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: #6f7a8c; }
+#draft p { margin: 3px 0; } #draft .sub { color: #8b96a8; font-size: 12px; }
+#draft a { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; color: #dde3ee; text-decoration: none; }
+#draft a:hover { background: #1c2230; } #draft a.on { background: #1d3a4d; outline: 1px solid #7fd4ff; }
+#draft a b { margin-left: auto; color: #8b96a8; font-weight: 500; } #draft a.plain { display: inline; color: #9db8f5; padding: 0; }
+#draft table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+#draft th { text-align: left; color: #8b96a8; font-weight: 500; } #draft td, #draft th { padding: 2px 4px; border-bottom: 1px solid #262d3a; }
+#draft tr.diff td { color: #ffd24a; }
+#draft button { background: #1c2230; color: #dde3ee; border: 1px solid #3a4556; border-radius: 6px; padding: 4px 8px; font: inherit; cursor: pointer; } #draft button:disabled { opacity: .5; }
+#inspect .note { border-left: 2px solid #ffd24a; padding-left: 6px; } #inspect button:disabled { opacity: .5; }
+#build { margin-left: 6px; }

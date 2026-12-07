@@ -46,7 +46,7 @@ defmodule JidoFactory.GameTest do
     assert_push "presence_state", _
     assert_push "state", %{items: _, gates: :manual}
 
-    # A person and the Jido agent player are on the floor.
+    # A person and the two Jido agent players are on the floor.
     kinds =
       factory
       |> Game.topic()
@@ -56,7 +56,7 @@ defmodule JidoFactory.GameTest do
       |> Enum.map(& &1.kind)
       |> Enum.sort()
 
-    assert kinds == ["agent", "human"]
+    assert kinds == ["agent", "agent", "agent", "human"]
 
     assert {:error, %{reason: "no such factory"}} =
              UserSocket |> socket() |> subscribe_and_join("floor:none", %{})
@@ -84,6 +84,65 @@ defmodule JidoFactory.GameTest do
     assert_reply ref, :ok, _payload, 3_000
     assert_broadcast "event", %{text: "Mike decided approve for " <> _, kind: "human"}, 3_000
     assert Enum.count(Factory.snapshot(factory).items, &(&1.type == :order)) == 3
+  end
+
+  test "the Fixer agent player walks to a stopped station and releases the stop", %{
+    factory: factory
+  } do
+    :ok = Factory.gates(factory, :manual)
+    @endpoint.subscribe(Game.topic(factory))
+
+    {:ok, pid} =
+      start_supervised(
+        {AgentPlayer,
+         factory: factory, role: :fixer, patience: 0.0, speed: 60.0, home: {9.0, 1.0}}
+      )
+
+    {:ok, _reviewer} =
+      start_supervised(
+        {AgentPlayer, factory: factory, patience: 0.0, speed: 60.0, home: {9.0, 1.0}},
+        id: :reviewer
+      )
+
+    # Run the floor until the third order stops at Implement, and the Fixer releases it.
+    for _ <- 1..120, do: Factory.advance(factory, 1) && Process.sleep(15)
+
+    assert_received %Phoenix.Socket.Broadcast{
+      event: "event",
+      payload: %{text: "Fixer released the stop on " <> _, kind: "agent"}
+    }
+
+    %{mind: mind} = :sys.get_state(pid)
+    assert %{agent: %{state: %{released: released}}} = Jido.AgentServer.snapshot(mind)
+    assert released >= 1
+  end
+
+  test "a player submits work at a source of a designed factory", %{factory: demo} do
+    alias JidoFactory.{Factories, Workbench}
+
+    draft = Workbench.new()
+    {:ok, draft} = Workbench.add(draft, {:station, "work/normalize"})
+    {:ok, blueprint} = Workbench.blueprint(draft)
+    {:ok, factory} = Factories.start(blueprint, "Designed")
+    on_exit(fn -> Factories.stop(factory) end)
+
+    [x, y] = Game.positions(factory)[:intake]
+    {%{submit: true}, socket} = enter(factory, "Mike")
+
+    push(socket, "move", %{"x" => x + 6.0, "y" => y + 6.0})
+    ref = push(socket, "submit", %{"source" => "intake", "title" => "", "text" => "A note."})
+    assert_reply ref, :error, %{reason: :too_far}, 3_000
+
+    push(socket, "move", %{"x" => x + 1.0, "y" => y})
+    ref = push(socket, "submit", %{"source" => "intake", "title" => "", "text" => "A note."})
+    assert_reply ref, :ok, _payload, 3_000
+    assert_broadcast "event", %{text: "Mike submitted \"A note.\" at intake"}, 3_000
+    assert Enum.any?(Factory.snapshot(factory).items, &(&1.title == "A note."))
+
+    # The demo driver sends the items of the demo factory.
+    {%{submit: false}, demo_socket} = enter(demo, "Ana")
+    ref = push(demo_socket, "submit", %{"source" => "chat", "text" => "x"})
+    assert_reply ref, :error, %{reason: :not_here}, 3_000
   end
 
   test "the Jido agent player walks to a gate and decides through its Agent", %{factory: factory} do
