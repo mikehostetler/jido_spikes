@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jidoka world</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="world.css">
+</head>
+<body>
+<div id="stage"></div>
+
+<header id="bar">
+  <strong id="title">Jidoka world</strong>
+  <span id="clock"></span>
+  <span class="group">
+    <button data-speed="0">Pause</button>
+    <button data-speed="1" class="on">1×</button>
+    <button data-speed="2">2×</button>
+    <button data-speed="4">4×</button>
+  </span>
+  <span class="group">
+    <button id="zoom-out">−</button>
+    <button id="zoom-in">+</button>
+    <button id="zoom-fit">World</button>
+    <button id="zoom-district">District</button>
+    <button id="zoom-home">Home</button>
+    <button id="follow">Follow</button>
+  </span>
+  <span id="level"></span>
+  <span class="group">
+    <button id="toggle-legend">Legend</button>
+    <button id="toggle-events" class="on">Events</button>
+  </span>
+  <span id="mock">Prototype. The events are a mock script. No model, no Jidoka connection.</span>
+</header>
+
+<aside id="legend">
+  <h2>World → Jidoka</h2>
+  <table>
+    <tr><td>World</td><td>One Jidoka install</td></tr>
+    <tr><td>Home</td><td>Agent Definition</td></tr>
+    <tr><td>Machines in a home</td><td>Steps of its Flow</td></tr>
+    <tr><td>Avatar</td><td>Agent Instance</td></tr>
+    <tr><td>Mailbox</td><td>Inbox</td></tr>
+    <tr><td>Item</td><td>Inbox Item (one Turn)</td></tr>
+    <tr><td>Plaza</td><td>Chat Room</td></tr>
+    <tr><td>Work site</td><td>Realm</td></tr>
+    <tr><td>Clock tower</td><td>Schedules</td></tr>
+    <tr><td>Gate</td><td>MCP and A2A surfaces</td></tr>
+    <tr><td>Path</td><td>Membership or binding</td></tr>
+    <tr><td>District</td><td>One Realm and its Agents</td></tr>
+  </table>
+  <h2 style="margin-top:10px">Signs</h2>
+  <table>
+    <tr><td><i class="dot accent"></i>Amber</td><td>Work in progress</td></tr>
+    <tr><td><i class="dot red"></i>Red</td><td>Blocked: review or limit</td></tr>
+    <tr><td>Dots that turn</td><td>Model call</td></tr>
+    <tr><td>Cross that turns</td><td>Tool call</td></tr>
+    <tr><td>Bar on an avatar</td><td>Tokens of this Turn</td></tr>
+    <tr><td>Bright path, trail</td><td>Recent traffic</td></tr>
+    <tr><td>Amber sheet</td><td>A new file in a Realm</td></tr>
+  </table>
+  <p>Click a part. Zoom in on a home to see its Flow.</p>
+</aside>
+
+<aside id="events">
+  <h2>Events</h2>
+  <p class="key"><i class="real"></i>real telemetry name <i class="proposed"></i>proposed name</p>
+  <ol id="log"></ol>
+</aside>
+
+<section id="inspect" hidden></section>
+
+<footer id="time">
+  <input id="scrub" type="range" min="0" max="1" step="0.1" value="0">
+  <button id="live" class="on">Live</button>
+</footer>
+
+<script src="vendor/phaser.min.js"></script>
+<script src="sim.js"></script>
+<script src="world.js"></script>
+</body>
+</html>

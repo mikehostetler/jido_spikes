@@ -1,0 +1,227 @@
+{
+  "install": {
+    "name": "Jidoka (example install)",
+    "owner": "Owner"
+  },
+  "note": "Only the Agent `operator` and its Flow, Actions, and Plugins come from the Jidoka source. The other Agents, the Rooms, the Realms, and the Schedules are examples in the same shape.",
+  "agents": [
+    {
+      "id": "operator",
+      "name": "Jido",
+      "role": "The Operator (built in)",
+      "revision": 3,
+      "model": "anthropic:claude-sonnet",
+      "color": "0x6fb7e8",
+      "flow": {
+        "id": "jidoka/agents/operator/reasoning",
+        "vsn": 1
+      },
+      "steps": [
+        "start_request",
+        "input_guard",
+        "initialize",
+        "loop",
+        "continuation"
+      ],
+      "plugins": [
+        "AI reasoning",
+        "Chat",
+        "Memory"
+      ],
+      "actions": [
+        "jidoka/agents/operator/remember",
+        "jidoka/agents/operator/recall",
+        "jidoka/agents/operator/inspect-system",
+        "jidoka/agents/operator/run-inventory-lua",
+        "jidoka/chat/read-history",
+        "jidoka/chat/post-message"
+      ],
+      "rooms": [
+        "dm-owner",
+        "maintenance"
+      ],
+      "realms": [],
+      "schedules": [],
+      "active": true
+    },
+    {
+      "id": "triage",
+      "name": "Triage",
+      "role": "Example Agent",
+      "revision": 7,
+      "model": "anthropic:claude-sonnet",
+      "color": "0xd98a6a",
+      "flow": {
+        "id": "jido.ai/reasoning/react",
+        "vsn": 1
+      },
+      "steps": [
+        "start_request",
+        "input_guard",
+        "initialize",
+        "loop",
+        "continuation"
+      ],
+      "plugins": [
+        "AI reasoning",
+        "Chat",
+        "Realm",
+        "Timer"
+      ],
+      "actions": [
+        "jidoka/chat/read-history",
+        "jidoka/chat/post-message",
+        "realm/read-file",
+        "realm/list-files"
+      ],
+      "rooms": [
+        "maintenance"
+      ],
+      "realms": [
+        "hozen"
+      ],
+      "schedules": [
+        {
+          "id": "weekday-triage",
+          "cron": "0 9 * * 1-5",
+          "signal": "triage.cases.review"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "role": "Example Agent",
+      "revision": 2,
+      "model": "anthropic:claude-haiku",
+      "color": "0x7fc58f",
+      "flow": {
+        "id": "jido.ai/reasoning/react",
+        "vsn": 1
+      },
+      "steps": [
+        "start_request",
+        "input_guard",
+        "initialize",
+        "loop",
+        "continuation"
+      ],
+      "plugins": [
+        "AI reasoning",
+        "Browser",
+        "Chat",
+        "Realm"
+      ],
+      "actions": [
+        "browser/open-page",
+        "realm/write-file",
+        "jidoka/chat/post-message"
+      ],
+      "rooms": [
+        "research"
+      ],
+      "realms": [
+        "notes"
+      ],
+      "schedules": [],
+      "active": true
+    },
+    {
+      "id": "release-notes",
+      "name": "Release notes",
+      "role": "Example Agent",
+      "revision": 1,
+      "model": "anthropic:claude-haiku",
+      "color": "0xb894d6",
+      "flow": {
+        "id": "jido.ai/reasoning/react",
+        "vsn": 1
+      },
+      "steps": [
+        "start_request",
+        "input_guard",
+        "initialize",
+        "loop",
+        "continuation"
+      ],
+      "plugins": [
+        "AI reasoning",
+        "Chat",
+        "Realm",
+        "Timer"
+      ],
+      "actions": [
+        "realm/read-file",
+        "realm/write-file",
+        "jidoka/chat/post-message"
+      ],
+      "rooms": [
+        "maintenance",
+        "research"
+      ],
+      "realms": [
+        "hozen",
+        "notes"
+      ],
+      "schedules": [
+        {
+          "id": "weekly-notes",
+          "cron": "0 16 * * 5",
+          "signal": "release.notes.draft"
+        }
+      ],
+      "active": false
+    }
+  ],
+  "rooms": [
+    {
+      "id": "dm-owner",
+      "name": "Owner ↔ Jido",
+      "kind": "direct message",
+      "people": [
+        "Owner"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "name": "#maintenance",
+      "kind": "room",
+      "people": [
+        "Owner"
+      ]
+    },
+    {
+      "id": "research",
+      "name": "#research",
+      "kind": "room",
+      "people": [
+        "Owner"
+      ]
+    }
+  ],
+  "realms": [
+    {
+      "id": "hozen",
+      "name": "hozen",
+      "doc": "A file tree of the Hozen repository",
+      "files": 14
+    },
+    {
+      "id": "notes",
+      "name": "notes",
+      "doc": "A file tree of research notes",
+      "files": 5
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "mcp",
+      "name": "MCP"
+    },
+    {
+      "id": "a2a",
+      "name": "A2A"
+    }
+  ]
+}
