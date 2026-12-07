@@ -1,0 +1,33 @@
+# PostgreSQL checkpoints for a 100-Action Flow
+
+This experiment is for [Jido #566](https://github.com/agentjido/jido/issues/566). The [comparison](RESULTS.md) contains the measurements and the shipping recommendation.
+
+The public API follow-up runs the journal with the real Jido worker, checks ownership and deadlines, and repeats the PostgreSQL comparison. [Public API spike](real_api/README.md)
+
+## Reproduce
+
+Run `./run.sh` in this directory. The runner creates a disposable PostgreSQL cluster with a private Unix socket, runs the checks, prints a summary, and stops the server. It uses the prebuilt test libraries in the sibling Jido checkout. It reads Jido source into the benchmark VM. It writes the measurements and a companion graph reduction check to new NDJSON files in this directory.
+
+The reference run used Jido `8bc1c876`, Runic `0.1.0-alpha.13`, and PostgreSQL 17.11. Set `PG_BIN` to the directory containing PostgreSQL's `initdb` and `pg_ctl` on another installation. Set `SPIKE_SAMPLES=1` for a short run. Use `SPIKE_MODES=current,paged,rolling,10,25` to select designs and `SPIKE_RESULTS` to name a new output file.
+
+To read the supplied evidence, run `python3 summarize.py measurements.ndjson`. To reproduce the independent graph reduction check, run `ERL_LIBS="../../jido_core/jido/_build/test/lib" elixir ablation.exs`.
+
+## The three experiments
+
+1. **Bounded fact index pages.** The current variant uses the public Durable API and the Ecto storage implementation. The paged variant changes the fact-index functions in the benchmark VM. PostgreSQL stores up to 32 fact hashes per page. One transaction serializes the membership check and the page update for an execution. Registration and cleanup can enumerate the hashes. The original collector removes the data before the page directory. The test interrupts the 60th delete, retries from stored evidence and checks for zero remaining execution rows. An independent instrumented run counts index updates and the bytes supplied in the updated values. Its trigger is removed before timing.
+2. **Recoverable execution state.** The compact host compiles the same Jido Flow and dispatches real Runic runnables one at a time. After each authored Action, it saves pending activations, pending join contributions, their fact values, ancestry for parent lookup, and wait records and inputs. On resume it checks the definition fingerprint, recompiles the definition and restores those records to the graph. At completion the host saves the projected Jido result and wait receipts. The checkpoint at Action 50 is checked in a fresh BEAM process with Action counters. Fixtures cover a cross-step reference, a branched join, ordered returned effects and a duplicate or conflicting Signal after a wait. Losing the reply after a committed save and interrupting before the same save are separate cases. A second test ends the VM after Action 50. For the compact designs PostgreSQL commits the checkpoint and returns SQLSTATE 08007. A new VM must execute exactly Actions 51 through 100, return the original ordered effects and read the receipt after temporary data collection.
+3. **Rolling state and append with snapshots.** Rolling conditionally overwrites one head per Action. Append inserts one row with the changes from the previous checkpoint. Every tenth or twenty-fifth row contains a complete checkpoint instead. The unique execution/revision pair rejects a second append at the same revision. A recovery query reads the latest snapshot and subsequent changes. All three use the same compact host, state extraction, byte encoding, Action implementation and terminal receipt. In the large-value fixture they save each binary of at least 4 KiB once per execution, verify its digest on reload, and keep a reference in the checkpoint. Full-value snapshots in this comparison contain these references.
+
+## Workloads and measurements
+
+- **Serial.** The 100 Actions pass an integer forward and return 100.
+- **Large values.** Each serial Action also produces a different deterministic 16 KiB binary. The next Action consumes the integer. The final result includes the last binary and is checked byte for byte.
+- **Join.** Nine independent chains of eleven Actions feed one final Action. It sums all nine results and returns 100. The main comparison uses serial dispatch. An additional Flow executes 96 serial Actions, then three concurrent Actions followed by a final join. A barrier requires all three branch processes to enter before any can return. The five recorded runs per design include this barrier in their timing. The three concurrent Actions share one authored component checkpoint.
+- **Recovery.** A separate execution stops after 99 confirmed Actions. The timed operation starts in a fresh process, loads, runs the remaining work and returns. The harness checks the result and every Action count. The current and paged variants kill the public API owner at the entry to the next Action. Compact variants discard the driver after the confirmed write. The Action 50 fault probes use the same counters.
+- **Measurement.** One warm-up per design and shape precedes 20 recorded samples. WAL is the difference between cluster insert positions around one operation on a private server. PostgreSQL keeps its default durable commit settings. Autovacuum is off during measurement. Each design runs in a separate block. SQL counts come from Ecto telemetry. A call to the stored page function counts as one request. The returned-row count includes stored values and index pages; it excludes the shared instance namespace. Cleanup includes removal of the receipt. The benchmark runs one client on one machine.
+- **Comparison boundary.** Current and paged timings include the full Jido Durable worker, ownership and recovery path. The three compact variants use a synchronous Runic driver on the tested success paths. Only comparisons within each family isolate the storage-layout change. A speedup between families includes the host change. Production integration still requires the full Durable API, concurrent ownership, timeout handling, and coverage for other Flow constructs. WAL measurements cover the actual writes of each implementation.
+
+
+## Large-value recovery adjustment
+
+The first PostgreSQL run loaded referenced binaries individually. Its next checkpoint also attempted to insert those same binaries again. The corrected implementation fetches the referenced digests together, verifies each value and reuses the verified identity during the next write. All 20 large-value samples for each compact design were rerun. The main measurements contain the corrected runs. [Original large-value measurements](large_restore_before.ndjson) preserve the before case.

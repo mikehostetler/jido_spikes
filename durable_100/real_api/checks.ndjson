@@ -1,0 +1,25 @@
+{"check":"upstream_operation_contracts","mode":"baseline","passed":9,"excluded":0}
+{"check":"idempotent_start_resume_signal","mode":"baseline","passed":true}
+{"check":"upstream_operation_contracts","mode":"journal25","passed":7,"excluded":2}
+{"check":"deadline_during_committed_checkpoint","mode":"journal25","last_at_timeout":50,"resumed_at":51,"reads_preserved_journal_and_owner":true}
+{"check":"terminal_api_after_journal_reclamation","mode":"journal25","passed":true}
+{"check":"idempotent_start_resume_signal","mode":"journal25","passed":true}
+{"code":"{:persistence_failed, {:indeterminate, {:postgres, \"08007\"}}}","check":"stopped_on_checkpoint_error","mode":"baseline","action":50,"executed":50,"fault":"after"}
+{"code":"{:persistence_failed, {:indeterminate, {:postgres, \"08007\"}}}","check":"stopped_on_checkpoint_error","mode":"baseline","action":51,"executed":51,"fault":"after"}
+{"code":"{:persistence_failed, {:indeterminate, {:postgres, \"08007\"}}}","check":"stopped_on_checkpoint_error","mode":"journal25","action":50,"executed":50,"fault":"after"}
+{"code":"{:persistence_failed, {:indeterminate, {:postgres, \"08007\"}}}","check":"stopped_on_checkpoint_error","mode":"journal25","action":51,"executed":51,"fault":"after"}
+{"code":"{:persistence_failed, {:rejected, :before_checkpoint_commit}}","check":"stopped_on_checkpoint_error","mode":"journal25","action":50,"executed":50,"fault":"before"}
+{"code":"{:persistence_failed, {:rejected, :before_checkpoint_commit}}","check":"stopped_on_checkpoint_error","mode":"journal25","action":51,"executed":51,"fault":"before"}
+{"first":51,"last":100,"check":"fresh_vm_resume","mode":"baseline","action":50,"effects":[3,50,90],"fault":"after"}
+{"first":52,"last":100,"check":"fresh_vm_resume","mode":"baseline","action":51,"effects":[3,50,90],"fault":"after"}
+{"first":51,"last":100,"check":"fresh_vm_resume","mode":"journal25","action":50,"effects":[3,50,90],"fault":"after"}
+{"first":52,"last":100,"check":"fresh_vm_resume","mode":"journal25","action":51,"effects":[3,50,90],"fault":"after"}
+{"first":50,"last":100,"check":"fresh_vm_resume","mode":"journal25","action":50,"effects":[3,50,90],"fault":"before"}
+{"first":51,"last":100,"check":"fresh_vm_resume","mode":"journal25","action":51,"effects":[3,50,90],"fault":"before"}
+{"check":"independent_vm_ownership","mode":"baseline","takeover":"completed","contended":"duplicate_entry"}
+{"check":"independent_vm_ownership","mode":"journal25","takeover":"completed","contended":"busy"}
+{"check":"legacy_ref_refused_without_reexecution","mode":"journal25","passed":true}
+{"check":"old_writer_after_lease_disconnect","mode":"journal25","revision_after":1,"revision_before":1,"old_writer":"rejected_stale_checkpoint"}
+{"check":"replacement_after_lease_disconnect","mode":"journal25","recovered":true,"first_entered":1}
+{"check":"upstream_public_api_contracts","mode":"baseline","passed":10,"excluded":0}
+{"check":"upstream_public_api_contracts","mode":"journal25","passed":9,"excluded":1}

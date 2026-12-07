@@ -1,0 +1,2 @@
+{"check":"old_writer_after_lease_disconnect","mode":"journal25","revision_after":2,"revision_before":1,"old_writer":"advanced_to_action_2"}
+{"check":"replacement_after_lease_disconnect","mode":"journal25","recovered":true,"first_entered":1}

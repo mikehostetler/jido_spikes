@@ -1,0 +1,12 @@
+{"filter":"all","bytes":159760,"shape":"serial","outcome":"pass","actions":100}
+{"filter":"no_parents","bytes":117186,"shape":"serial","outcome":"pass","actions":100}
+{"filter":"no_join_inputs","bytes":129360,"shape":"serial","outcome":"wrong_result","actions":50}
+{"filter":"all","bytes":160066,"shape":"late","outcome":"pass","actions":100}
+{"filter":"no_parents","bytes":117492,"shape":"late","outcome":"pass","actions":100}
+{"filter":"no_join_inputs","bytes":129666,"shape":"late","outcome":"wrong_result","actions":50}
+{"filter":"all","bytes":159794,"shape":"effects","outcome":"pass","actions":100}
+{"filter":"no_parents","bytes":117220,"shape":"effects","outcome":"pass","actions":100}
+{"filter":"no_join_inputs","bytes":129394,"shape":"effects","outcome":"wrong_result","actions":50}
+{"filter":"all","bytes":164498,"shape":"join","outcome":"pass","actions":100}
+{"filter":"no_parents","bytes":124920,"shape":"join","outcome":"pass","actions":100}
+{"filter":"no_join_inputs","bytes":135922,"shape":"join","outcome":"wrong_result","actions":53}
