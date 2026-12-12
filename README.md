@@ -1,12 +1,17 @@
 # Jido Spikes
 
-This repository contains the Kura experiment. The other Jido experiments moved
-to the sibling Jido Lab checkout.
+This repository contains active Jido experiments. The moved projects below
+are in Jido Lab or their own repositories.
 
 ## Kura
 
 [Kura](kura/README.md) is a Phoenix app for durable work cells. Cedar runs
 local maintenance. Pine inspects a read-only workspace.
+
+## Open Workflow Specification
+
+The [Open Workflow spike](open_workflow/README.md) checks direct lowering to
+Jido.Flow against the upstream Conformance Test Kit.
 
 ## Moved projects
 
